@@ -21,7 +21,7 @@ describe("saveSource", () => {
 		expect(await listSources(db)).toHaveLength(1);
 	});
 
-	it("keeps two translations of one work as editions of a single source", async () => {
+	it("keeps a translation you only want (not own) as an edition of the same source", async () => {
 		await saveSource(db, { title: "The Odyssey", authors: ["Homer"], edition: { label: "Robert Fagles translation", translator: "Robert Fagles", owned: true } });
 		const r = await saveSource(db, { title: "The Odyssey", authors: ["Homer"], edition: { label: "Emily Wilson translation", translator: "Emily Wilson", notes: "want to read next" } });
 		if (r.status === "possible_duplicates") throw new Error("unexpected");

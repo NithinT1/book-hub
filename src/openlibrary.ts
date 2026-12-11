@@ -23,14 +23,22 @@ const FIELDS = "key,title,author_name,first_publish_year,number_of_pages_median,
 const NOT_THE_BOOK = /\[adaptation\]|\b(cd|audio ?book|study guide|summary of|travel journal|workbook|sparknotes|cliffs ?notes)\b/i;
 
 export async function lookupBook(title: string, author: string | undefined, fetcher: Fetcher = fetch): Promise<BookCandidate[]> {
+	return (await lookupBookResult(title, author, fetcher)).candidates;
+}
+
+/** Like lookupBook, but also says whether Open Library failed to answer — so "couldn't fetch" is never reported as "found nothing". */
+export async function lookupBookResult(title: string, author: string | undefined, fetcher: Fetcher = fetch): Promise<{ candidates: BookCandidate[]; fetch_failed: boolean }> {
 	const params = new URLSearchParams({ title, fields: FIELDS, limit: "15" });
 	if (author) params.set("author", author);
-	let docs = await search(params, fetcher);
-	if (docs.length === 0) {
+	let res = await search(params, fetcher);
+	if (res.docs.length === 0) {
 		// Structured search found nothing: fall back to a general query.
-		docs = await search(new URLSearchParams({ q: [title, author].filter(Boolean).join(" "), fields: FIELDS, limit: "15" }), fetcher);
+		const fallback = await search(new URLSearchParams({ q: [title, author].filter(Boolean).join(" "), fields: FIELDS, limit: "15" }), fetcher);
+		res = { docs: fallback.docs, failed: res.failed || fallback.failed };
 	}
-	return dedupeEditions(rank(title, docs)).slice(0, 3);
+	const candidates = dedupeEditions(rank(title, res.docs)).slice(0, 3);
+	if (res.failed && !candidates.length) console.log(JSON.stringify({ event: "openlibrary_failed" }));
+	return { candidates, fetch_failed: res.failed && !candidates.length };
 }
 
 /**
@@ -48,16 +56,19 @@ export function dedupeEditions(candidates: BookCandidate[]): BookCandidate[] {
 	return [...kept.values()];
 }
 
-async function search(params: URLSearchParams, fetcher: Fetcher): Promise<any[]> {
+const TIMEOUT_MS = 5000;
+
+async function search(params: URLSearchParams, fetcher: Fetcher): Promise<{ docs: any[]; failed: boolean }> {
 	try {
 		const resp = await fetcher(`https://openlibrary.org/search.json?${params}`, {
 			headers: { "User-Agent": "book-hub (personal reading hub)" },
+			signal: AbortSignal.timeout(TIMEOUT_MS),
 		});
-		if (!resp.ok) return [];
+		if (!resp.ok) return { docs: [], failed: true };
 		const body = (await resp.json()) as { docs?: any[] };
-		return body.docs ?? [];
+		return { docs: body.docs ?? [], failed: false };
 	} catch {
-		return [];
+		return { docs: [], failed: true }; // timeout, network error or bad JSON
 	}
 }
 

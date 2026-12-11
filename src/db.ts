@@ -159,7 +159,9 @@ export async function saveSource(db: D1Database, input: SourceInput): Promise<Sa
 	const aKey = authorKey(input.authors[0]);
 
 	let existingId = input.merge_into ?? (await findByIds(db, input));
-	if (!existingId) {
+	// A translation you own or buy is its own book (decision 13 Nov): confirm_new + a translator skips title matching.
+	const separateTranslation = !!(input.confirm_new && input.edition?.translator);
+	if (!existingId && !separateTranslation) {
 		const result = bestMatch(tKey, aKey, await matchCandidates(db));
 		if (result.kind === "match") existingId = result.source.id;
 		else if (result.kind === "possible" && !input.confirm_new) {

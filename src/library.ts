@@ -16,11 +16,14 @@ export type StatusDetails = {
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
+/** Statuses where you have the book, so a purchase can be recorded without moving it. */
+const SHELF: Status[] = ["own", "reading", "stopped", "finished"];
 
 const EVENT_FOR: Partial<Record<Status, StatusEvent>> = {
 	want_to_buy: "add_to_buy_list",
 	own: "catalogued",
 	reading: "note_added",
+	stopped: "stopped",
 	finished: "finished",
 	archived: "archived",
 	given_away: "given_away",
@@ -30,16 +33,43 @@ export const eventForStatus = (s: Status | undefined) => (s ? (EVENT_FOR[s] ?? n
 /** Apply an action's automatic status change (forward-only). Returns what happened. */
 export async function applyStatusEvent(db: D1Database, id: number, event: StatusEvent | null, details: StatusDetails = {}) {
 	if (!event) return { changed: false as const };
-	const row = await db.prepare("SELECT library_status FROM sources WHERE id = ?").bind(id).first<{ library_status: Status }>();
+	const row = await db.prepare("SELECT library_status, owned_format FROM sources WHERE id = ?").bind(id).first<{ library_status: Status; owned_format: string | null }>();
 	if (!row) return { changed: false as const };
+	// A Kindle-only book can't be given away (same rule in the hub and in chat).
+	if (event === "given_away" && row.owned_format === "kindle") return { changed: false as const, status: row.library_status, refused: "kindle" as const };
 	const to = nextStatus(row.library_status, event);
 	if (!to) {
-		// No status change, but still record purchase details on an owned book ("bought the Kindle too").
-		if (event === "bought" && (details.bought_format || details.bought_price != null)) await recordPurchase(db, id, details);
+		// No status change, but still record the purchase on a book you have ("bought the Kindle too").
+		if (event === "bought" && SHELF.includes(row.library_status)) await recordPurchase(db, id, details);
 		return { changed: false as const, status: row.library_status };
 	}
 	await writeStatus(db, id, row.library_status, to, details, event);
 	return { changed: true as const, from: row.library_status, status: to };
+}
+
+/**
+ * A status change asked for in chat. Actions ("I bought it", "add to my Buy list", "I gave it away") follow the
+ * same forward-only rules as the hub's buttons, so chat can never un-finish a book. Explicit choices (archive,
+ * stop, reading, finished, not decided) and corrections ("I haven't actually finished it") are set as asked.
+ */
+export async function setStatusFromChat(db: D1Database, id: number, status: Status | string, details: StatusDetails = {}, correction = false) {
+	const target = toStatus(status);
+	const row = await db.prepare("SELECT library_status FROM sources WHERE id = ?").bind(id).first<{ library_status: Status }>();
+	if (!row || !target) return { found: false as const };
+	if (correction) {
+		await setStatus(db, id, target, details);
+		return { found: true as const, changed: row.library_status !== target, status: target };
+	}
+	let event: StatusEvent | null = null;
+	if (target === "own") event = row.library_status === "want_to_buy" || details.bought_format || details.bought_price != null ? "bought" : "catalogued";
+	else if (target === "want_to_buy") event = "add_to_buy_list";
+	else if (target === "given_away") event = "given_away";
+	if (!event) {
+		await setStatus(db, id, target, details);
+		return { found: true as const, changed: row.library_status !== target, status: target };
+	}
+	const r = await applyStatusEvent(db, id, event, details);
+	return { found: true as const, changed: r.changed, status: r.changed ? r.status : row.library_status, refused: "refused" in r ? r.refused : undefined };
 }
 
 /** Set a status by hand (hub). Any status is allowed. */

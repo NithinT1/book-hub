@@ -38,8 +38,8 @@ import {
 	QUIZ_OUTCOMES,
 } from "./db";
 import { CURRENCIES } from "./currency";
-import { saveReview, setStatus } from "./library";
-import { lookupBook } from "./openlibrary";
+import { saveReview, setStatusFromChat } from "./library";
+import { lookupBookResult } from "./openlibrary";
 import { ARCHIVE_REASONS, BUY_FORMATS, toStatus } from "./status";
 import { ensureDefaultRules, FLOW_NAMES, rulesForFlow } from "./rules-defaults";
 
@@ -91,14 +91,17 @@ export function createServer(context?: { requestInfo?: Request }) {
 			inputSchema: z.object({ title: z.string().min(1), author: z.string().optional() }),
 		},
 		async ({ title, author }) => {
-			const [hub, openLibrary, reference] = await Promise.all([findSource(db, title, author), lookupBook(title, author), findReferenceScore(db, title, author)]);
+			const [hub, ol, reference] = await Promise.all([findSource(db, title, author), lookupBookResult(title, author), findReferenceScore(db, title, author)]);
 			return json({
 				in_book_hub: hub,
 				...(reference ? { reference_score: { ...reference, use: "The reader's own saved Quality score for this book: use it as the Quality and say so." } } : {}),
-				open_library: openLibrary,
-				note: openLibrary.length
+				open_library: ol.candidates,
+				...(ol.fetch_failed ? { open_library_fetch_failed: true } : {}),
+				note: ol.candidates.length
 					? "Open Library data can be wrong (years especially). Verify before relying on it and record the source."
-					: "Open Library found nothing. Use your own knowledge or web search, and label the source.",
+					: ol.fetch_failed
+						? "Couldn't fetch from Open Library (it didn't respond). Use web search if you have it and label the source; otherwise say \"couldn't fetch\" for facts you can't verify. Never guess."
+						: "Open Library found nothing. Use your own knowledge or web search, and label the source.",
 			});
 		},
 	);
@@ -217,11 +220,18 @@ export function createServer(context?: { requestInfo?: Request }) {
 				bought_price: z.number().min(0).optional().describe("In the user's currency (see get_rules)"),
 				owned_format: z.enum(["physical", "kindle", "both"]).optional(),
 				given_price: z.number().min(0).optional().describe("In the user's currency, for given_away"),
+				correction: z.boolean().optional().describe("Only when the user says a status is wrong (e.g. \"I haven't actually finished it\"): sets it exactly as asked"),
 			}),
 		},
-		async ({ source_id, status, ...details }) => {
-			const ok = await setStatus(db, source_id, status, details);
-			return text(ok ? `Source #${source_id} is now "${toStatus(status)}". ${link(`/book/${source_id}`)}` : `No source with id ${source_id}.`);
+		async ({ source_id, status, correction, ...details }) => {
+			const r = await setStatusFromChat(db, source_id, status, details, correction ?? false);
+			const url = link(`/book/${source_id}`);
+			if (!r.found) return text(`No source with id ${source_id}.`);
+			if (r.refused === "kindle") return text(`Source #${source_id} is a Kindle book, so it can't be given away. It stays "${r.status}". ${url}`);
+			if (r.changed || r.status === toStatus(status)) return text(`Source #${source_id} is now "${r.status}". ${url}`);
+			return text(
+				`Source #${source_id} stays "${r.status}": actions never move a book backwards (any purchase details were recorded). If the user is correcting a mistake, call again with correction: true. ${url}`,
+			);
 		},
 	);
 
@@ -468,6 +478,7 @@ export function createServer(context?: { requestInfo?: Request }) {
 			.prepare(
 				`SELECT (SELECT COUNT(*) FROM sources) AS sources, (SELECT COUNT(*) FROM sources WHERE library_status='finished') AS finished,
 				 (SELECT COUNT(*) FROM sources WHERE library_status='own') AS on_shelf_not_started, (SELECT COUNT(*) FROM sources WHERE library_status='reading') AS reading,
+				 (SELECT COUNT(*) FROM sources WHERE library_status='stopped') AS stopped,
 				 (SELECT COUNT(*) FROM sources WHERE library_status='want_to_buy') AS buy_list, (SELECT COUNT(*) FROM requests) AS requests,
 				 (SELECT COUNT(*) FROM feedback WHERE status='open') AS open_feedback`,
 			)

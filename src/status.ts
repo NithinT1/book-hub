@@ -1,4 +1,4 @@
-// The seven book statuses and how actions move between them. Pure functions, no database.
+// The eight book statuses and how actions move between them. Pure functions, no database.
 //
 // Automatic changes (from what the user does) only move forward and never undo a finished or given-away book.
 // Setting a status by hand in the hub can go anywhere.
@@ -33,7 +33,7 @@ export function toStatus(value: unknown): Status | undefined {
 	return (STATUSES as readonly string[]).includes(value) ? (value as Status) : LEGACY[value];
 }
 
-export const EVENTS = ["add_to_buy_list", "bought", "catalogued", "note_added", "discussed", "rated", "reviewed", "finished", "archived", "given_away"] as const;
+export const EVENTS = ["add_to_buy_list", "bought", "catalogued", "note_added", "discussed", "rated", "reviewed", "finished", "stopped", "archived", "given_away"] as const;
 export type StatusEvent = (typeof EVENTS)[number];
 
 /**
@@ -56,6 +56,8 @@ export function nextStatus(current: Status, event: StatusEvent): Status | null {
 		case "reviewed":
 		case "finished":
 			return to("finished", ["none", "want_to_buy", "own", "reading", "stopped", "archived"]);
+		case "stopped":
+			return to("stopped", ["none", "want_to_buy", "own", "reading", "archived"]); // never stops a finished or given-away book
 		case "archived":
 			return to("archived", ["none", "want_to_buy", "own", "reading", "stopped", "finished"]);
 		case "given_away":

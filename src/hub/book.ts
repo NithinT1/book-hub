@@ -27,7 +27,7 @@ import { renderMarkdown } from "../markdown";
 import { readMinutes } from "./reader";
 
 const toCurrency = (v: string | null) => (isCurrency(v) ? v : null);
-import { lookupBook } from "../openlibrary";
+import { lookupBookResult } from "../openlibrary";
 import { ARCHIVE_LABEL, ARCHIVE_REASONS, BUY_FORMAT_LABEL, BUY_FORMATS, STATUSES, toStatus, type ArchiveReason, type BuyFormat } from "../status";
 import {
 	askButton,
@@ -554,7 +554,8 @@ const ADD_AS: [string, string][] = [["want_to_buy", "Buy list"], ["own", "On she
 book.get("/add", async (c) => {
 	const title = c.req.query("title")?.trim() ?? "";
 	const author = c.req.query("author")?.trim() ?? "";
-	const results = title ? await lookupBook(title, author || undefined) : [];
+	const found = title ? await lookupBookResult(title, author || undefined) : { candidates: [], fetch_failed: false };
+	const results = found.candidates;
 	const addForm = (fields: Record<string, string | number | null | undefined>, label: string) =>
 		`<form method="post" action="/add" class="inline-fields">${Object.entries(fields)
 			.filter(([, v]) => v != null && v !== "")
@@ -568,7 +569,7 @@ ${title
 			? `${results.length ? `<ul class="plain">${results
 					.map((r) => `<li><strong>${esc(r.title)}</strong> <span class="muted">${esc(r.authors.slice(0, 2).join(", "))}${r.first_publish_year ? ` · ${r.first_publish_year}` : ""}${r.pages_median ? ` · ${r.pages_median} pp` : ""}</span>
 ${addForm({ title: r.title, author: r.authors[0], year: r.first_publish_year, pages: r.pages_median, ol_work: r.ol_work, cover_url: r.cover_url, isbn13: r.isbn13[0] }, "Add")}</li>`)
-					.join("")}</ul>` : `<p class="empty">Open Library found nothing.</p>`}
+					.join("")}</ul>` : `<p class="empty">${found.fetch_failed ? "Couldn't reach Open Library just now. Try again in a minute, or add it as typed." : "Open Library found nothing."}</p>`}
 <p class="muted">Not listed?</p>${addForm({ title, author }, `Add “${title}” as typed`)}`
 			: ""}`),
 	);
