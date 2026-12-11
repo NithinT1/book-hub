@@ -59,6 +59,7 @@ export function createServer(context?: { requestInfo?: Request }) {
 	// Links in answers point at this hub: HUB_URL if set, else the address the connector was reached on.
 	const base = (env.HUB_URL || (context?.requestInfo ? new URL(context.requestInfo.url).origin : "") || (env.MCP_RESOURCE ? new URL(env.MCP_RESOURCE).origin : "")).replace(/\/$/, "");
 	const link = (path: string) => base + path;
+	logToolCalls(server);
 	const withLinks = (r: SaveResult) => (r.status === "possible_duplicates" ? r : { ...r, hub_url: link(`/book/${r.source.id}`), buy_list_url: link("/buy") });
 
 	server.registerTool(
@@ -487,6 +488,26 @@ export function createServer(context?: { requestInfo?: Request }) {
 	});
 
 	return server;
+}
+
+/**
+ * One structured log line per tool call: tool name, outcome and time taken. Never the arguments or results,
+ * so no book titles, notes or other personal content end up in Cloudflare's logs.
+ */
+function logToolCalls(server: McpServer) {
+	const register = server.registerTool.bind(server) as (...args: any[]) => unknown;
+	(server as any).registerTool = (name: string, config: unknown, handler: (...a: any[]) => Promise<unknown>) =>
+		register(name, config, async (...args: any[]) => {
+			const started = Date.now();
+			try {
+				const result = await handler(...args);
+				console.log(JSON.stringify({ event: "tool", tool: name, ok: true, ms: Date.now() - started }));
+				return result;
+			} catch (error) {
+				console.log(JSON.stringify({ event: "tool_error", tool: name, error: error instanceof Error ? error.name : "unknown", ms: Date.now() - started }));
+				throw error;
+			}
+		});
 }
 
 function text(t: string) {

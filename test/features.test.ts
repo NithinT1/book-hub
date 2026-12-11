@@ -130,7 +130,7 @@ describe("markdown rendering", () => {
 	it("shows pictures on their own line (https or base64 data), and nothing else", () => {
 		const svg = "PHN2Zz48L3N2Zz4=";
 		const html = renderMarkdown(`Text before\n![Fig 1](data:image/svg+xml;base64,${svg})\n*Caption*\n\n![Cover](https://e.com/a.jpg)`);
-		expect(html).toContain(`<figure><img src="data:image/svg+xml;base64,${svg}" alt="Fig 1" loading="lazy"></figure>`);
+		expect(html).toContain(`<figure><img src="data:image/svg+xml;base64,${svg}" alt="Fig 1" loading="lazy" referrerpolicy="no-referrer"></figure>`);
 		expect(html).toContain('<img src="https://e.com/a.jpg" alt="Cover"');
 		expect(html).toContain("<p>Text before</p>");
 		expect(html).toContain("<em>Caption</em>");

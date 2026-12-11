@@ -34,7 +34,7 @@ export function renderMarkdown(md: string): string {
 		}
 		const img = line.match(IMAGE);
 		if (img) {
-			out.push(`<figure><img src="${esc(img[2])}" alt="${esc(img[1])}" loading="lazy"></figure>`);
+			out.push(`<figure><img src="${esc(img[2])}" alt="${esc(img[1])}" loading="lazy" referrerpolicy="no-referrer"></figure>`);
 			i++;
 			continue;
 		}

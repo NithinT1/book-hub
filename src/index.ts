@@ -15,6 +15,10 @@ app.route("/", auth);
 app.route("/", api);
 app.get("/signed-out", (c) => c.html(signedOutPage()));
 app.route("/", hub);
+app.onError((error, c) => {
+	console.log(JSON.stringify({ event: "hub_error", method: c.req.method, path: new URL(c.req.url).pathname.replace(/\/\d+/g, "/:id"), error: error.name }));
+	return c.text("Something went wrong on this page. Try again; if it keeps happening, send Book Hub feedback.", 500);
+});
 
 // The connector's address is this worker's own URL + /mcp, worked out from the request — unless MCP_RESOURCE pins it.
 const providers = new Map<string, OAuthProvider<Env>>();
@@ -40,9 +44,19 @@ function oauthFor(origin: string) {
 // (set in the gitignored .dev.vars) AND the request is to localhost — never on the deployed hub.
 const devMcp = createMcpHandler(createServer, { route: "/mcp-dev", authContext: { props: { login: "local-test" } } });
 
+const SIGN_IN_PATHS = new Set(["/register", "/authorize", "/token"]);
+
 export default {
-	fetch(request: Request, bindings: Env, ctx: ExecutionContext) {
+	async fetch(request: Request, bindings: Env, ctx: ExecutionContext) {
 		const url = new URL(request.url);
+		if (SIGN_IN_PATHS.has(url.pathname) && request.method === "POST") {
+			const limiter = (bindings as unknown as { AUTH_LIMIT?: RateLimit }).AUTH_LIMIT;
+			const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+			if (limiter && !(await limiter.limit({ key: `${url.pathname}|${ip}` })).success) {
+				console.log(JSON.stringify({ event: "rate_limited", path: url.pathname }));
+				return new Response("Too many requests. Try again in a minute.", { status: 429, headers: { "Retry-After": "60" } });
+			}
+		}
 		if (url.pathname === "/mcp-dev") {
 			const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
 			if (String(bindings.DEV_NO_AUTH) === "1" && local) return devMcp(request, bindings, ctx);

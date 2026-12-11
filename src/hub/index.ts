@@ -13,6 +13,33 @@ import { isAiApp, page, type HubEnv } from "./ui";
 
 export const hub = new Hono<HubEnv>();
 
+// A second safety layer on every hub page. Scripts and styles are inline (no build step), so they stay allowed;
+// everything else is locked down: no outside scripts, no plugins, the hub can't be framed by another site,
+// forms only post to the hub. Images may come from any https address because summaries use web images (13 Nov),
+// and they're sent without a referrer so the image's site can't see which hub page loaded it.
+export const SECURITY_HEADERS: Record<string, string> = {
+	"Content-Security-Policy": [
+		"default-src 'self'",
+		"script-src 'self' 'unsafe-inline'",
+		"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+		"font-src 'self' https://fonts.gstatic.com",
+		"img-src 'self' https: data:",
+		"connect-src 'self'",
+		"object-src 'none'",
+		"base-uri 'none'",
+		"form-action 'self'",
+		"frame-ancestors 'none'",
+	].join("; "),
+	"X-Content-Type-Options": "nosniff",
+	"Referrer-Policy": "no-referrer",
+	"X-Frame-Options": "DENY",
+};
+
+hub.use("*", async (c, next) => {
+	await next();
+	for (const [name, value] of Object.entries(SECURITY_HEADERS)) c.res.headers.set(name, value);
+});
+
 hub.use("*", async (c, next) => {
 	const login = await readSession(c.req.raw, c.env.COOKIE_ENCRYPTION_KEY);
 	if (!isOwner(login, c.env.OWNER_GITHUB_LOGIN)) return c.redirect("/login");

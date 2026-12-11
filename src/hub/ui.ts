@@ -120,7 +120,7 @@ export function yearText(year: number) {
 
 /** Real covers only for books you have (or had); every other book gets a plain block with its first letter, so rows line up. */
 export function cover(s: Source, size: "thumb" | "large") {
-	if (SHELF_STATUSES.includes(s.library_status) && s.cover_url) return `<img class="cover ${size}" src="${esc(s.cover_url)}" alt="" loading="lazy">`;
+	if (SHELF_STATUSES.includes(s.library_status) && s.cover_url) return `<img class="cover ${size}" src="${esc(s.cover_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
 	return `<span class="cover ${size} placeholder" aria-hidden="true">${esc(s.title.slice(0, 1))}</span>`;
 }
 

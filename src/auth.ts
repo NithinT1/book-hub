@@ -83,6 +83,7 @@ auth.get("/callback", async (c) => {
 	if (!oauthReqInfo.clientId) return c.text("Invalid OAuth request", 400);
 
 	const login = await githubLogin(c.env, c.req.query("code"), new URL("/callback", c.req.url).href);
+	if (!login) return c.text("Couldn't confirm your GitHub sign-in (GitHub didn't answer in time). Go back and try again.", 502);
 	if (!isOwner(login, c.env.OWNER_GITHUB_LOGIN)) return c.text("This Book Hub belongs to someone else.", 403);
 
 	const { redirectTo } = await c.env.OAUTH_PROVIDER.completeAuthorization({
@@ -109,6 +110,7 @@ auth.get("/callback/hub", async (c) => {
 	if (!state || state !== getCookie(c.req.raw, HUB_STATE_COOKIE)) return c.text("Sign-in expired. Go back and try again.", 400);
 
 	const login = await githubLogin(c.env, c.req.query("code"), new URL("/callback/hub", c.req.url).href);
+	if (!login) return c.text("Couldn't confirm your GitHub sign-in (GitHub didn't answer in time). Go back and try again.", 502);
 	if (!isOwner(login, c.env.OWNER_GITHUB_LOGIN)) return c.text("This Book Hub belongs to someone else.", 403);
 
 	const headers = new Headers({ Location: "/" });
@@ -133,7 +135,20 @@ function redirectToGitHub(request: Request, env: Env, state: string, callbackPat
 /** Exchanges the GitHub code for the user's login name. Returns null on any failure. */
 async function githubLogin(env: Env, code: string | undefined, redirectUri: string): Promise<string | null> {
 	if (!code) return null;
+	try {
+		return await githubLoginOrThrow(env, code, redirectUri);
+	} catch (error) {
+		// Timeout, network error, or GitHub answered with an error page instead of JSON.
+		console.log(JSON.stringify({ event: "github_signin_failed", error: error instanceof Error ? error.name : "unknown" }));
+		return null;
+	}
+}
+
+const GITHUB_TIMEOUT_MS = 5000;
+
+async function githubLoginOrThrow(env: Env, code: string, redirectUri: string): Promise<string | null> {
 	const tokenResp = await fetch("https://github.com/login/oauth/access_token", {
+		signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
 		method: "POST",
 		headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
 		body: new URLSearchParams({
@@ -143,9 +158,11 @@ async function githubLogin(env: Env, code: string | undefined, redirectUri: stri
 			redirect_uri: redirectUri,
 		}),
 	});
+	if (!tokenResp.ok) return null;
 	const { access_token } = (await tokenResp.json()) as { access_token?: string };
 	if (!access_token) return null;
 	const userResp = await fetch("https://api.github.com/user", {
+		signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
 		headers: { Authorization: `Bearer ${access_token}`, "User-Agent": "book-hub", Accept: "application/vnd.github+json" },
 	});
 	if (!userResp.ok) return null;
