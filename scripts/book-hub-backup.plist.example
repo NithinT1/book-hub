@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- macOS only: runs scripts/backup-export.sh every Sunday at 10:00 (or when the Mac wakes, if it was asleep).
+<!-- macOS only: runs scripts/backup-export.sh (readable Markdown copy) and scripts/backup-db.sh (full database copy)
+     every Sunday at 10:00 (or when the Mac wakes, if it was asleep). Each says "FAILED" in the log if it can't finish.
      1. Replace /PATH/TO/book-hub below with where you downloaded the project.
      2. Copy this file to ~/Library/LaunchAgents/book-hub-backup.plist
      3. Run: launchctl load ~/Library/LaunchAgents/book-hub-backup.plist -->
@@ -7,7 +8,7 @@
 <plist version="1.0">
 <dict>
   <key>Label</key><string>book-hub-backup</string>
-  <key>ProgramArguments</key><array><string>/PATH/TO/book-hub/scripts/backup-export.sh</string></array>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>-c</string><string>/PATH/TO/book-hub/scripts/backup-export.sh; /PATH/TO/book-hub/scripts/backup-db.sh</string></array>
   <key>StartCalendarInterval</key><dict><key>Weekday</key><integer>0</integer><key>Hour</key><integer>10</integer><key>Minute</key><integer>0</integer></dict>
   <key>StandardOutPath</key><string>/tmp/book-hub-backup.log</string>
   <key>StandardErrorPath</key><string>/tmp/book-hub-backup.log</string>
