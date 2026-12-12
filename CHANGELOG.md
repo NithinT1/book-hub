@@ -4,6 +4,25 @@ All notable changes to Book Hub. Versions follow [semantic versioning](https://s
 
 Each entry says whether you need to **re-upload skills** or **reconnect the connector** after updating (see [Updating](docs/SETUP.md#updating)).
 
+## [2.12.1] — Safety fixes
+
+**After updating:** push the changed rule (`node scripts/push-rules.mjs connector-guide`) and reconnect the connector (one new optional field, `correction`, on `set_library_status`). No skill re-upload.
+
+### Fixed
+- **Chat can no longer move a book backwards.** "I bought the Kindle too" on a finished book kept it Finished in the hub but reset it to On shelf (and wiped the finished date) in chat. Chat now follows the same rules as the hub's buttons; a genuine correction ("I haven't actually finished it") still works.
+- **A Kindle-only book can't be given away**, from chat or from the hub's form.
+- **"I bought it" in chat records the date**, like the hub does.
+- **Stopped is never lost:** saving a book from chat as Stopped works, merging a Stopped duplicate keeps it, and the connection check counts stopped books.
+- **A translation you own or buy is its own book** (as decided on 13 Nov); the connector guide said to merge it.
+- **When Open Library is down, Claude is told "couldn't fetch"**, not "found nothing", so it never guesses facts. Calls to Open Library and GitHub give up after 5 seconds; a failed GitHub sign-in says so instead of "this hub belongs to someone else".
+- **Backups fail loudly:** the Markdown export script stops with an error when it can't save the file (it reported success before). New `scripts/backup-db.sh` saves a full database copy that can rebuild the hub.
+
+### Added
+- **A limit on the public sign-in endpoints** (20 a minute per address), so a stranger can't use up the free plan's daily storage writes. Free, no setup.
+- **Security headers** on hub pages: no framing by other sites, no outside scripts, forms post only to the hub. Summary pictures from the web still show; images are fetched without telling their site which page you're on.
+- **Logs:** one line per connector tool call and per hub error (tool name, outcome, time), never titles or notes.
+- **Checks:** browser end-to-end checks of the core flows (`npm run e2e`), tests for every action from both the hub and chat, behaviour tests for all eight flows, and a pre-push check (type check + tests) that comes with the repo.
+
 ## [2.12.0] — Notification bell
 
 No skill or connector changes: update the code and deploy.
