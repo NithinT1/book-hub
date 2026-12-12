@@ -6,7 +6,7 @@ Each entry says whether you need to **re-upload skills** or **reconnect the conn
 
 ## [2.12.1] — Safety fixes
 
-**After updating:** push the changed rule (`node scripts/push-rules.mjs connector-guide`) and reconnect the connector (one new optional field, `correction`, on `set_library_status`). No skill re-upload.
+**After updating:** push the changed rules (`node scripts/push-rules.mjs connector-guide quiz`) and reconnect the connector (one new optional field, `correction`, on `set_library_status`). No skill re-upload.
 
 ### Fixed
 - **Chat can no longer move a book backwards.** "I bought the Kindle too" on a finished book kept it Finished in the hub but reset it to On shelf (and wiped the finished date) in chat. Chat now follows the same rules as the hub's buttons; a genuine correction ("I haven't actually finished it") still works.
