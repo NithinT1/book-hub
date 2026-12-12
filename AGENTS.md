@@ -7,7 +7,7 @@ and a small website (the hub) at `/`, backed by a D1 (SQLite) database. The hub 
 - `src/index.ts` — entry: OAuth (GitHub sign-in, owner only) in front of `/mcp`; everything else goes to the hub.
 - `src/mcp.ts` — connector tools. **No delete tools, ever** (deleting and merging happen in the hub).
 - `src/db.ts` — the only code that touches the database. `src/library.ts` — status changes, buy list, reviews, tags, series.
-- `src/status.ts` — the seven statuses and the automatic, forward-only status rules.
+- `src/status.ts` — the eight statuses and the automatic, forward-only status rules.
 - `src/hub/` — server-rendered pages (no framework). `ui.ts` holds the shared row, actions, page shell and CSS.
 - `src/currency.ts` — currencies with built-in approximate rates (no rate service).
 - `rules/` — default rules (Markdown), bundled into the worker; each hub keeps its own editable copy in the database.

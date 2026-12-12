@@ -97,7 +97,7 @@ export type SourceInput = {
 	ol_work?: string;
 	aliases?: string[];
 	edition?: EditionInput;
-	/** Any of the seven statuses; v1 names like "on_shelf" are accepted. On an existing book it only moves forward. */
+	/** Any of the eight statuses; v1 names like "on_shelf" are accepted. On an existing book it only moves forward. */
 	library_status?: string;
 	one_liner?: string;
 	tags?: string[];
@@ -794,7 +794,7 @@ export async function getQuizzes(db: D1Database, sourceId: number): Promise<Quiz
 	return results.map(parseQuiz);
 }
 
-/** Books whose latest quiz was stopped midway: Home offers to continue them. */
+/** Books whose latest quiz was stopped midway: the 🔔 bell offers to continue them. */
 export async function unfinishedQuizzes(db: D1Database) {
 	const { results } = await db
 		.prepare(`SELECT q.*, s.title, s.authors FROM quizzes q JOIN sources s ON s.id = q.source_id WHERE q.partial = 1 AND q.id = ${LATEST_QUIZ} ORDER BY q.id DESC LIMIT 10`)

@@ -19,7 +19,7 @@ Triggered by `/book-quiz` or "quiz me on …". Finds out how much of a book the 
 - One question at a time. Mostly open questions: explain it in your own words · apply it to a situation where the intuitive answer is wrong according to the book · for Self books, "what did you actually do last time…?". Add one multiple-choice question whose wrong options are the popular misreadings.
 - **Not guessable:** drop any question a thoughtful person who never met the book could answer well. Ask for the book's specific mechanism, concept, example or counter-intuitive claim.
 - Never teach or hint in a question, and give no feedback between questions. A vague answer gets one follow-up; "don't know" moves on.
-- **Save progress after every answer:** `save_quiz` with `partial: true`, the ideas graded so far and the score so far (Book Hub keeps one in-progress record per book). If the reader stops or leaves, Home offers to continue. Don't mention these saves to the reader.
+- **Save progress after every answer:** `save_quiz` with `partial: true`, the ideas graded so far and the score so far (Book Hub keeps one in-progress record per book). If the reader stops or leaves, the hub's 🔔 bell offers to continue. Don't mention these saves to the reader.
 
 ## Grading each idea
 Decide what a full answer contains before reading the reader's answer, so the same answers always get the same result. Judge the content, not the writing: short and right is Held.

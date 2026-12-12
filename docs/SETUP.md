@@ -175,6 +175,7 @@ Skills are short instructions that add commands like `/book-recs` to Claude.
 | `/book-store` | At a bookstore: price check one book, or find gems on a rack photo |
 | `/book-shelf` | Add books from shelf photos, or decide what to give away |
 | `/book-checkin` | Monthly: what to read next, plus anything pending |
+| `/book-quiz` | A short quiz on a book you're deciding about: how much you already know, and whether it's still worth reading |
 | `/book-hub-feedback` | Report a problem or an idea to your own hub's Feedback inbox |
 
 ## Check that everything works
@@ -236,7 +237,7 @@ These haven't been tested yet. If you try one, please share how it went in an is
 2. **Create app**: name `Book Hub`, URL `https://book-hub.<your-subdomain>.workers.dev/mcp`, then sign in with GitHub when asked.
 3. ChatGPT asks you to confirm each save, and there are no skills on Plus. In your hub, set **Settings → AI app → ChatGPT**: the hub's buttons then open ChatGPT with the request in plain words, telling it which Book Hub rules to follow.
 
-**Gemini** (Google AI Pro, where "custom apps" are available):
+**Gemini** (where "custom apps" are available: as of Dec 2026, Google offers them only in the US, to adults, on personal accounts, in English; elsewhere Gemini can't connect to a hub):
 1. gemini.google.com → Settings → **Connected apps → Add a custom app** → your `/mcp` address → sign in with GitHub.
 2. In your hub, set **Settings → AI app → Another AI app**: the buttons copy the request for you to paste.
 

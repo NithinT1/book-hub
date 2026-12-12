@@ -79,7 +79,7 @@ Every book gets three answers and one decision. Each criterion lives in exactly 
 - **Scan first:** 5 questions (about 5 minutes) on the book's core ideas and what it adds beyond the popular summary. If the result is in between, it offers **Deep**: a few more questions on the uncertain ideas (15 at most).
 - Questions are mostly open (explain it, apply it to a situation where the intuitive answer is wrong), plus one multiple-choice question built from the common misreadings. Questions a thoughtful person could answer without the book are dropped. Answers come at the end.
 - Each idea is graded Held, Known but not lived, Partly or New. **You already know: X/10**: 8+ → Skip · 5.5–7.9 → Read parts · below 5.5 → Read. A self-help book you understand but don't act on → **Practise instead**.
-- The result sets and locks the book's Verdict (your own verdict, set later, wins). A quiz Skip leaves Discover. Biographies, wisdom texts and art books are only informed, never locked. Stopped midway? Home offers to continue.
+- The result sets and locks the book's Verdict (your own verdict, set later, wins). A quiz Skip leaves Discover. Biographies, wisdom texts and art books are only informed, never locked. Stopped midway? The 🔔 bell offers to continue.
 
 ## Security model
 

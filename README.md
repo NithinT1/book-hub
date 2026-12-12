@@ -46,6 +46,7 @@ Book Hub is a calm, personal reading assistant for these moments. It filters eve
 | **"Should I buy it, and how?"** | The Verdict says whether to read it at all, and how to get it: first-hand, second-hand, Kindle or a summary, following your buying preferences. The **Buy list** keeps your order and the last-known price. |
 | **"I'm in a second-hand bookstore."** | Snap a price tag: buy or skip, and the discount versus new. Snap a whole rack: up to five gems worth picking. |
 | **"What do I own, and what am I reading?"** | Photograph your shelf to catalogue it. Statuses move as you act: Not started → Reading → Finished. **Pin** up to 5 books to keep your current focus on top. Notes (dictation works) and reviews with a rating and "would you re-read?". |
+| **"What needs me?"** | A 🔔 **notification bell** collects what needs your attention: a Verdict that changed, a quiz you left midway, books you **Stopped** reading a while ago, open feedback. Each comes with its own action and can be dismissed. |
 | **"Surprise me."** | A monthly **check-in**: books like the ones you loved, something different or even opposing, and what's waiting on your Buy list. |
 | **"I'm moving house."** | A **give-away check** suggests which books can go, and never your keepers. |
 
@@ -87,7 +88,7 @@ More detail: [How it works](docs/HOW-IT-WORKS.md).
 |---|---|---|
 | **Claude** (Pro, Max, Team), web, desktop and mobile apps | ✅ **Tested** | Full support: connector plus skills (`/book-recs`, `/book-details` and so on). |
 | ChatGPT (Plus and above, web) | Not tested | Custom connectors work in Developer mode; saving asks for confirmation each time. No skills on Plus: set **Settings → AI app → ChatGPT** in the hub and its buttons send the request in plain words. |
-| Gemini (Google AI Pro, "custom apps") | Not tested | Rolling out by region. No skills; use the hub's buttons with **AI app → Another AI app** (copies the request). |
+| Gemini (Google "custom apps") | Not tested | US only, adults, personal accounts (Dec 2026). No skills; use the hub's buttons with **AI app → Another AI app** (copies the request). |
 | Coding agents (Claude Code, Gemini CLI, Cursor and others) | Should work | They support connectors and the same skill format. |
 
 The rules live in your hub, not in the AI app, so any app that can use the connector gets the same behaviour. If you try another app, please [share how it went](../../issues).
