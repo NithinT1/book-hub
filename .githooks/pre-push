@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stops a push when the type check or the tests fail, so GitHub's checks never go red after a release.
+# Turned on automatically by `npm install` (the "prepare" script sets git's hooks folder to .githooks).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+npm run -s type-check && npm test --silent || { echo "pre-push: type check or tests failed; push stopped." >&2; exit 1; }

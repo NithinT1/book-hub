@@ -33,7 +33,7 @@ describe("hub pages", () => {
 		expect(csp).toContain("form-action 'self'");
 		expect(csp).toContain("img-src 'self' https: data:"); // summaries keep their web images
 		expect(res.headers.get("X-Frame-Options")).toBe("DENY");
-		expect(res.headers.get("Referrer-Policy")).toBe("no-referrer");
+		expect(res.headers.get("Referrer-Policy")).toBe("same-origin"); // no-referrer would break every form (Origin: null)
 	});
 });
 

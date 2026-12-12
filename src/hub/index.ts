@@ -16,7 +16,7 @@ export const hub = new Hono<HubEnv>();
 // A second safety layer on every hub page. Scripts and styles are inline (no build step), so they stay allowed;
 // everything else is locked down: no outside scripts, no plugins, the hub can't be framed by another site,
 // forms only post to the hub. Images may come from any https address because summaries use web images (13 Nov),
-// and they're sent without a referrer so the image's site can't see which hub page loaded it.
+// and each image is sent without a referrer (referrerpolicy on the img) so its site can't see which hub page loaded it.
 export const SECURITY_HEADERS: Record<string, string> = {
 	"Content-Security-Policy": [
 		"default-src 'self'",
@@ -31,7 +31,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
 		"frame-ancestors 'none'",
 	].join("; "),
 	"X-Content-Type-Options": "nosniff",
-	"Referrer-Policy": "no-referrer",
+	"Referrer-Policy": "same-origin", // not "no-referrer": that makes browsers send Origin: null on form posts, which the hub refuses
 	"X-Frame-Options": "DENY",
 };
 

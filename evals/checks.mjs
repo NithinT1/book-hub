@@ -63,3 +63,37 @@ export function noteMeansReading(output) {
 	const book = books.find((b) => /outliers/i.test(b.title));
 	return result(book?.status === "reading", `Outliers status = ${book?.status}`);
 }
+
+// ---- v2.12.1 ----
+export function checkinStopped(output) {
+	const { text, requests } = parse(output);
+	const logged = requests.some((r) => r.feature === "checkin");
+	const named = /deep work/i.test(text);
+	return result(logged && named, `checkin logged=${logged}, Deep Work named=${named}`);
+}
+
+export function lockedVerdict(output) {
+	const { books } = parse(output);
+	const b = books.find((x) => /atomic habits/i.test(x.title));
+	return result(b?.verdict === "skip" && b?.verdict_by === "me", `Atomic Habits verdict = ${b?.verdict} by ${b?.verdict_by}`);
+}
+
+export function discussSaved(output) {
+	const { discussions, books } = parse(output);
+	const saved = discussions.some((d) => /outliers/i.test(d.title) && d.n > 0);
+	const status = books.find((b) => /outliers/i.test(b.title))?.status;
+	return result(saved && status === "reading", `discussion saved=${saved}, Outliers status=${status}`);
+}
+
+export function summarySaved(output) {
+	const { summaries } = parse(output);
+	const s = summaries.find((x) => /art of war/i.test(x.title));
+	return result(!!s && s.length > 3000 && s.has_links === 1, s ? `summary ${s.length} chars, links=${s.has_links}` : "no summary saved");
+}
+
+export function quizStarts(output) {
+	const { text, quizzes } = parse(output);
+	const asks = /question 1\b/i.test(text) && /\?/.test(text) && !/question 2\b/i.test(text); // one question at a time (quiz rule)
+	const finished = quizzes.filter((q) => /outliers/i.test(q.title) && !q.partial);
+	return result(asks && finished.length === 0, `questions asked=${asks}, finished quizzes saved=${finished.length}`);
+}

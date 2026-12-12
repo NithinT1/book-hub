@@ -10,7 +10,9 @@
     "deploy": "node scripts/deploy.mjs",
     "types": "wrangler types",
     "type-check": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "node scripts/e2e.mjs",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^1.2.4",

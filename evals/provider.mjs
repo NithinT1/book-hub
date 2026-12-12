@@ -35,7 +35,10 @@ export default class ClaudeCodeProvider {
 			 FROM appearances a JOIN sources s ON s.id = a.source_id LEFT JOIN cards c ON c.source_id = s.id WHERE a.request_id IN (${ids}) ORDER BY a.request_id, a.rank`,
 		);
 		const cards = localQuery("SELECT s.title, json_extract(c.card, '$.timeless') AS timeless, json_extract(c.card, '$.buy') AS buy FROM cards c JOIN sources s ON s.id = c.source_id");
-		const books = localQuery("SELECT title, library_status AS status, one_liner, (SELECT COUNT(*) FROM source_tags t WHERE t.source_id = s.id) AS tags FROM sources s");
-		return { output: JSON.stringify({ text: run.stdout, requests, appearances, cards, books }) };
+		const books = localQuery("SELECT title, library_status AS status, one_liner, verdict, verdict_by, (SELECT COUNT(*) FROM source_tags t WHERE t.source_id = s.id) AS tags FROM sources s");
+		const discussions = localQuery("SELECT s.title, COUNT(*) AS n FROM discussions d JOIN sources s ON s.id = d.source_id GROUP BY s.id");
+		const summaries = localQuery("SELECT s.title, length(m.body) AS length, (m.body LIKE '%http%') AS has_links FROM summaries m JOIN sources s ON s.id = m.source_id");
+		const quizzes = localQuery("SELECT s.title, q.partial, q.score, q.outcome, q.verdict FROM quizzes q JOIN sources s ON s.id = q.source_id");
+		return { output: JSON.stringify({ text: run.stdout, requests, appearances, cards, books, discussions, summaries, quizzes }) };
 	}
 }

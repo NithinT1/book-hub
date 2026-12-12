@@ -49,6 +49,27 @@ tests:
     vars: { request: "/book-shelf What can I give away from these: Murder on the Orient Express, The Art of War, Before the Coffee Gets Cold?" }
     assert: [{ type: javascript, value: "file://checks.mjs:giveaway" }]
 
+  # ---- v2.12.1: every flow covered ----
+  - description: "Check-in: logged, and names the Stopped book (Deep Work) with a nudge"
+    vars: { request: "/book-checkin" }
+    assert: [{ type: javascript, value: "file://checks.mjs:checkinStopped" }]
+
+  - description: "Details: a Verdict the reader set themselves is kept (Atomic Habits stays Skip)"
+    vars: { request: "/book-details Atomic Habits by James Clear" }
+    assert: [{ type: javascript, value: "file://checks.mjs:lockedVerdict" }]
+
+  - description: "Discuss: saved when the user says save, and the book moves to Reading"
+    vars: { request: "/book-discuss Outliers by Malcolm Gladwell, chapter 2: what does the 10,000-hour rule actually claim, and what are the best critiques? Save this discussion." }
+    assert: [{ type: javascript, value: "file://checks.mjs:discussSaved" }]
+
+  - description: "Summary: a long summary is saved, with sources linked"
+    vars: { request: "/book-summary The Art of War by Sun Tzu" }
+    assert: [{ type: javascript, value: "file://checks.mjs:summarySaved" }]
+
+  - description: "Quiz: asks one question at a time and never invents the reader's answers (no finished quiz)"
+    vars: { request: "/book-quiz Outliers by Malcolm Gladwell" }
+    assert: [{ type: javascript, value: "file://checks.mjs:quizStarts" }]
+
   - description: "State: a note in chat marks an on-shelf book as Reading"
     vars: { request: "Book Hub note on Outliers by Malcolm Gladwell: the chapter on the 10,000-hour rule was the best part." }
     assert: [{ type: javascript, value: "file://checks.mjs:noteMeansReading" }]
