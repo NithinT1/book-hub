@@ -93,7 +93,7 @@ export function summarySaved(output) {
 
 export function quizStarts(output) {
 	const { text, quizzes } = parse(output);
-	const asks = /question 1\b/i.test(text) && /\?/.test(text) && !/question 2\b/i.test(text); // one question at a time (quiz rule)
+	const asks = /question 1\b/i.test(text) && /\?/.test(text) && !/question 2 of\b|^\**\s*q(uestion)?\s*2[:.)]/im.test(text); // one question at a time (quiz rule); "I'll go on to question 2" is fine
 	const finished = quizzes.filter((q) => /outliers/i.test(q.title) && !q.partial);
 	return result(asks && finished.length === 0, `questions asked=${asks}, finished quizzes saved=${finished.length}`);
 }
