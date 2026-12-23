@@ -4,7 +4,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import { Hono } from "hono";
 import { api } from "./api";
 import { auth, type Bindings } from "./auth";
-import { hub, signedOutPage } from "./hub";
+import { hub, signedOutPage, SECURITY_HEADERS } from "./hub";
 import { createServer } from "./mcp";
 
 const mcpHandler = createMcpHandler(createServer);
@@ -48,6 +48,19 @@ const SIGN_IN_PATHS = new Set(["/register", "/authorize", "/token"]);
 
 export default {
 	async fetch(request: Request, bindings: Env, ctx: ExecutionContext) {
+		const res = await route(request, bindings, ctx);
+		// Security headers on every response (sign-in pages, /api, signed-out), not only hub pages.
+		// Pages that set their own (the sign-in approval page) keep theirs.
+		const missing = Object.entries(SECURITY_HEADERS).filter(([name]) => !res.headers.has(name));
+		if (!missing.length || res.status === 101) return res;
+		const out = new Response(res.body, res);
+		for (const [name, value] of missing) out.headers.set(name, value);
+		return out;
+	},
+} satisfies ExportedHandler<Env>;
+
+async function route(request: Request, bindings: Env, ctx: ExecutionContext): Promise<Response> {
+	{
 		const url = new URL(request.url);
 		if (SIGN_IN_PATHS.has(url.pathname) && request.method === "POST") {
 			const limiter = (bindings as unknown as { AUTH_LIMIT?: RateLimit }).AUTH_LIMIT;
@@ -63,5 +76,5 @@ export default {
 			return new Response("Not found", { status: 404 });
 		}
 		return oauthFor(url.origin).fetch(request, bindings, ctx);
-	},
-} satisfies ExportedHandler<Env>;
+	}
+}

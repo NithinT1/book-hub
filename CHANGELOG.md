@@ -4,6 +4,16 @@ All notable changes to Book Hub. Versions follow [semantic versioning](https://s
 
 Each entry says whether you need to **re-upload skills** or **reconnect the connector** after updating (see [Updating](docs/SETUP.md#updating)).
 
+## [2.12.3] — Security tidy-up
+
+**After updating:** if you deploy with your own config file (`wrangler.local.jsonc`), copy the `"ratelimits"` line from `wrangler.jsonc` into it; `npm run deploy` now stops and says so if it's missing. If you use the weekly backup, re-copy `scripts/book-hub-backup.plist.example` for its new log location (optional). No skill re-upload, no reconnect.
+
+- **Dependencies:** `npm audit fix` (a developer tool, vite, and the web framework, hono); `npm audit` is clean. The live hub never ran the affected parts.
+- **Sign-in limit can't be switched off by accident:** deploy stops if the config has no rate-limit setting.
+- **Security headers on every page**, not only hub pages (signed-out page, export address, sign-in errors).
+- **Backups:** the export token no longer shows in the process list; the exported library file is private to you (600); the example schedule logs to `~/Library/Logs`, not the shared `/tmp`.
+- **Browser checks:** the temporary copy of a library is deleted even when the run is stopped with Ctrl-C.
+
 ## [2.12.2] — A finished book stays finished
 
 **After updating:** nothing to push or reconnect. No skill re-upload.

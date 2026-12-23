@@ -37,6 +37,17 @@ describe("hub pages", () => {
 	});
 });
 
+describe("every other page", () => {
+	it("gets the security headers too (signed-out, /api, sign-in errors)", async () => {
+		for (const path of ["/signed-out", "/api/export.md", "/token"]) {
+			const res = await worker.fetch(new Request(`${BASE}${path}`));
+			expect(res.headers.get("X-Frame-Options"), path).toBe("DENY");
+			expect(res.headers.get("X-Content-Type-Options"), path).toBe("nosniff");
+			expect(res.headers.get("Content-Security-Policy"), path).toContain("frame-ancestors 'none'");
+		}
+	});
+});
+
 describe("logs", () => {
 	it("write one line per tool call with no titles or other personal content", async () => {
 		await saveSource(env.DB, { title: "A Very Private Title", authors: ["Secret Author"], confirm_new: true });

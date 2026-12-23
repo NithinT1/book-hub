@@ -10,7 +10,7 @@
   <key>Label</key><string>book-hub-backup</string>
   <key>ProgramArguments</key><array><string>/bin/bash</string><string>-c</string><string>/PATH/TO/book-hub/scripts/backup-export.sh; /PATH/TO/book-hub/scripts/backup-db.sh</string></array>
   <key>StartCalendarInterval</key><dict><key>Weekday</key><integer>0</integer><key>Hour</key><integer>10</integer><key>Minute</key><integer>0</integer></dict>
-  <key>StandardOutPath</key><string>/tmp/book-hub-backup.log</string>
-  <key>StandardErrorPath</key><string>/tmp/book-hub-backup.log</string>
+  <key>StandardOutPath</key><string>/Users/YOUR-MAC-USERNAME/Library/Logs/book-hub-backup.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOUR-MAC-USERNAME/Library/Logs/book-hub-backup.log</string>
 </dict>
 </plist>

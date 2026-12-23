@@ -12,6 +12,7 @@ set -euo pipefail
 fail() { echo "$(date '+%Y-%m-%d %H:%M') DATABASE BACKUP FAILED: $*" >&2; exit 1; }
 CONF="${BOOK_HUB_CONF:-$HOME/.config/book-hub/backup.conf}"
 [ -f "$CONF" ] || fail "missing $CONF — see the comments at the top of this script."
+# backup.conf runs as shell code: keep it your own file, private to you (chmod 600).
 # shellcheck source=/dev/null
 source "$CONF"
 : "${PROJECT_DIR:?set PROJECT_DIR in $CONF}" "${DB_BACKUP_DIR:?set DB_BACKUP_DIR in $CONF}"

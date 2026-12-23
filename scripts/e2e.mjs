@@ -52,6 +52,8 @@ const stop = () => {
 	rmSync(STATE, { recursive: true, force: true });
 };
 process.on("exit", stop);
+// Ctrl-C or a kill: still delete the temporary copy (it can hold a copy of your real library).
+for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => process.exit(130));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (let i = 0; i < 60; i++) {
 	try { if ((await fetch(`${BASE}/signed-out`)).ok) break; } catch {}
