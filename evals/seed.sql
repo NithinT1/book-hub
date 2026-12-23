@@ -7,5 +7,5 @@ INSERT INTO sources (title, authors, title_key, author_key, type, year, year_sou
 
 -- v2.12.1: a locked Verdict of your own, and a Stopped book (for check-in).
 INSERT INTO sources (title, authors, title_key, author_key, type, year, year_source, library_status, verdict, verdict_by, verdict_why) VALUES
- ('Atomic Habits', '["James Clear"]', 'atomic habits', 'clear', 'nonfiction', 2018, 'openlibrary', 'own', 'skip', 'me', 'I know the ideas already'),
+ ('Atomic Habits', '["James Clear"]', 'atomic habits', 'clear', 'nonfiction', 2018, 'openlibrary', 'own', 'skip', 'me', 'Sample: decided to skip'),
  ('Deep Work', '["Cal Newport"]', 'deep work', 'newport', 'nonfiction', 2016, 'openlibrary', 'stopped', NULL, NULL, NULL);

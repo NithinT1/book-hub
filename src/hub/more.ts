@@ -369,7 +369,7 @@ more.get("/settings", async (c) => {
 </section>
 <section class="panel" id="export">
   <h2>Export and backup</h2>
-  <p class="muted">A full copy of your library as one Markdown file: a backup you can read anywhere, and a handy note for Obsidian or any other notes app. To save it to your computer automatically every week, see <code>scripts/backup-export.sh</code>.</p>
+  <p class="muted">A full copy of your library as one Markdown file: a backup you can read anywhere, and a handy note for Obsidian or any other notes app. To save it (and a full database copy) to your computer automatically every week, see <code>scripts/backup-export.sh</code> and <code>scripts/backup-db.sh</code> in the setup guide.</p>
   <div class="actions"><a class="btn" href="/export.md">Download as Markdown</a><a class="btn secondary" href="/export.json">Download full backup (JSON)</a></div>
 </section>
 <section class="panel">

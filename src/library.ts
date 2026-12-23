@@ -50,7 +50,8 @@ export async function applyStatusEvent(db: D1Database, id: number, event: Status
 /**
  * A status change asked for in chat. Actions ("I bought it", "add to my Buy list", "I gave it away") follow the
  * same forward-only rules as the hub's buttons, so chat can never un-finish a book. Explicit choices (archive,
- * stop, reading, finished, not decided) and corrections ("I haven't actually finished it") are set as asked.
+ * stop, reading, finished, not decided) are set as asked, except on a Finished book; corrections ("I haven't
+ * actually finished it") are always set as asked.
  */
 export async function setStatusFromChat(db: D1Database, id: number, status: Status | string, details: StatusDetails = {}, correction = false) {
 	const target = toStatus(status);
@@ -65,6 +66,10 @@ export async function setStatusFromChat(db: D1Database, id: number, status: Stat
 	else if (target === "want_to_buy") event = "add_to_buy_list";
 	else if (target === "given_away") event = "given_away";
 	if (!event) {
+		// A finished book stays finished unless the user says it's a mistake: "I'm re-reading it" or "stop it" must
+		// not wipe the finished date (the hub's Stop button refuses this too).
+		if (row.library_status === "finished" && target !== "finished")
+			return { found: true as const, changed: false, status: row.library_status, refused: "finished" as const };
 		await setStatus(db, id, target, details);
 		return { found: true as const, changed: row.library_status !== target, status: target };
 	}

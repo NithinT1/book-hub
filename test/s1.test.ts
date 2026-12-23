@@ -100,6 +100,19 @@ describe("set_library_status from chat follows the hub's forward-only rules", ()
 		expect((await row(id)).library_status).toBe("archived");
 	});
 
+	it("a Finished book stays Finished when chat asks for stopped, reading, archived or not decided", async () => {
+		const id = await book("Done Already");
+		await setStatus(db, id, "finished", { finished_on: "2026-10-01" });
+		for (const status of ["stopped", "reading", "archived", "none"]) {
+			await tool("set_library_status", { source_id: id, status });
+			const r = await row(id);
+			expect(r.library_status).toBe("finished");
+			expect(r.finished_on).toBe("2026-10-01");
+		}
+		await tool("set_library_status", { source_id: id, status: "stopped", correction: true });
+		expect((await row(id)).library_status).toBe("stopped");
+	});
+
 	it("the hub's Give away form also refuses a Kindle-only book", async () => {
 		const { exports } = await import("cloudflare:workers");
 		const { createSessionCookie } = await import("../src/session");

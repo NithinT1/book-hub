@@ -53,7 +53,7 @@ const STATUS_HELP =
 
 // The connector deliberately has no delete tools.
 export function createServer(context?: { requestInfo?: Request }) {
-	const server = new McpServer({ name: "Book Hub", version: "2.12.1" }, { instructions: INSTRUCTIONS });
+	const server = new McpServer({ name: "Book Hub", version: "2.12.2" }, { instructions: INSTRUCTIONS });
 	const login = getMcpAuthContext()?.props?.login as string | undefined;
 	const db = env.DB;
 	// Links in answers point at this hub: HUB_URL if set, else the address the connector was reached on.
@@ -228,6 +228,7 @@ export function createServer(context?: { requestInfo?: Request }) {
 			const r = await setStatusFromChat(db, source_id, status, details, correction ?? false);
 			const url = link(`/book/${source_id}`);
 			if (!r.found) return text(`No source with id ${source_id}.`);
+			if (r.refused === "finished") return text(`Source #${source_id} stays "finished" (its finished date is kept). Re-reading it? Leave it Finished and add a note. If the user says they never finished it, call again with correction: true. ${url}`);
 			if (r.refused === "kindle") return text(`Source #${source_id} is a Kindle book, so it can't be given away. It stays "${r.status}". ${url}`);
 			if (r.changed || r.status === toStatus(status)) return text(`Source #${source_id} is now "${r.status}". ${url}`);
 			return text(

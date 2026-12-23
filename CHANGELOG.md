@@ -4,6 +4,13 @@ All notable changes to Book Hub. Versions follow [semantic versioning](https://s
 
 Each entry says whether you need to **re-upload skills** or **reconnect the connector** after updating (see [Updating](docs/SETUP.md#updating)).
 
+## [2.12.2] — A finished book stays finished
+
+**After updating:** nothing to push or reconnect. No skill re-upload.
+
+- **Chat can't un-finish a book any more.** In 2.12.1, telling chat you'd stopped, were reading, archived or hadn't decided on a book marked Finished still changed it and wiped the finished date (for example when chat misread "I'm re-reading it"). Now it stays Finished; a genuine correction ("I never finished it") still works.
+- **Backup docs:** the setup guide and Settings now mention the full database backup (`scripts/backup-db.sh`) and warn that scheduled Mac jobs may not write into iCloud Drive or Documents.
+
 ## [2.12.1] — Safety fixes
 
 **After updating:** push the changed rules (`node scripts/push-rules.mjs connector-guide quiz`) and reconnect the connector (one new optional field, `correction`, on `set_library_status`). No skill re-upload.

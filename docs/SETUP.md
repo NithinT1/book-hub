@@ -243,4 +243,8 @@ These haven't been tested yet. If you try one, please share how it went in an is
 
 ## Optional: weekly backup to your computer
 
-`scripts/backup-export.sh` saves your whole library as one Markdown file, for example into an Obsidian vault. Instructions are at the top of the script. On a Mac it can run every week with `scripts/book-hub-backup.plist.example`. You can also download a copy any time: hub → Settings → **Download as Markdown**.
+Two scripts, both optional; instructions are at the top of each:
+- `scripts/backup-export.sh` saves your whole library as one readable Markdown file (handy as a note in Obsidian or any notes app).
+- `scripts/backup-db.sh` saves a full copy of your hub's database, which can rebuild it after a mistake. It needs Wrangler signed in once (`npx wrangler login`).
+
+On a Mac both can run every week with `scripts/book-hub-backup.plist.example`. A scheduled job on a Mac may not be allowed to write into iCloud Drive or Documents ("Operation not permitted"), so pick a plain folder such as `~/book-hub-backups` for scheduled runs. Each script prints **FAILED** and stops if anything goes wrong; check its log after the first run. You can also download a copy any time: hub → Settings → **Download as Markdown**.
